@@ -21,41 +21,25 @@
   </header>
 
   <main>
-    <h2>Tulevat pelit ja joukkueen tiedot</h2>
+    <h2>Tulevat pelit ja tuotteet</h2>
 
-    <label for="haku">Hae otteluista ja tiedoista:</label>
+    <label for="haku">Hae tuotteista ja asiakastiedoista:</label>
     <input id="haku" type="search" placeholder="Kirjoita hakusana">
     <p id="hakutulos" role="status" aria-live="polite"></p>
 
-    <button id="popover-painike" type="button"
-            aria-expanded="false" aria-controls="popover-sisalto">
-      Pikalinkit
-    </button>
-    <div id="popover-sisalto" hidden>
-      <a href="listing.html">Tulevat pelit</a>
-      <a href="contact.html">Ilmoittaudu</a>
-    </div>
+    <p id="lataustila" role="status" aria-live="polite">Valmistaudutaan lataamaan tietoja…</p>
+    <p id="virheviesti" role="alert" hidden></p>
+    <p id="tyhjatulos" hidden></p>
 
-    <section id="ottelulista" aria-label="Joukkueen tiedot ja ottelut">
-      <article class="ottelu">
-        <h3>Harjoitukset</h3>
-        <p>Tiistaisin klo 18.00–20.00, Lapuan liikuntahalli</p>
-      </article>
+    <section id="asiakastiedot" aria-label="Asiakastiedot">
+      <!-- Asiakastiedot, esimerkiksi aukioloajat, lisätään JavaScriptillä. -->
+    </section>
 
-      <article class="ottelu">
-        <h3>Tuleva ottelu</h3>
-        <p>Lapuan Lepakot vs. Seinäjoen Salamanterit, 14.11.2026</p>
-      </article>
-
-      <article class="ottelu">
-        <h3>Mennyt ottelu</h3>
-        <p>Lapuan Lepakot vs. Kauhajoen Konit, tulos 5–1</p>
-      </article>
-
-      <article class="ottelu">
-        <h3>Miten pääsee mukaan?</h3>
-        <p><a href="contact.html">Ilmoittaudu tästä</a></p>
-      </article>
+    <section id="tuotelista" aria-label="Tuotteet">
+      <!-- API:sta ladatut tuotteet lisätään tähän. -->
+      <button id="naytaLisaapainike" type="button" hidden>
+        Näytä lisää
+      </button>
     </section>
   </main>
 

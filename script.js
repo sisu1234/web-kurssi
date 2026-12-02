@@ -1,173 +1,194 @@
 const haku = document.querySelector("#haku");
 const hakutulos = document.querySelector("#hakutulos");
-const ottelut = [...document.querySelectorAll("#ottelulista .ottelu")];
+const lista = document.querySelector("#tuotelista");
+const lataustila = document.querySelector("#lataustila");
+const virheviesti = document.querySelector("#virheviesti");
+const tyhjatulos = document.querySelector("#tyhjatulos");
+const naytaLisaapainike = document.querySelector("#naytaLisaapainike");
+const asiakastiedot = document.querySelector("#asiakastiedot");
 
-if (haku && hakutulos && ottelut.length) {
-  function suodataLista() {
-    const hakusana = haku.value.trim().toLocaleLowerCase("fi");
-    let osumia = 0;
+const API_BASE = "https://lapuan-lepakot.fi/briefer/api/v1/customer?customer=12";
+const ASIAKASNUMERO = "12";
 
-    ottelut.forEach((ottelu) => {
-      const loytyy = ottelu.textContent
-        .toLocaleLowerCase("fi")
-        .includes(hakusana);
+if (lista) {
+  const tuotteet = [];
+  let seuraavaSivu = null;
+  let lataako = false;
+  let ensimmäinenLatausTehty = false;
 
-      ottelu.hidden = !loytyy;
-      if (loytyy) osumia++;
-    });
-
-    hakutulos.textContent = hakusana
-      ? `Näytetään ${osumia} hakutulosta.`
-      : `Näytetään kaikki ${osumia} kohtaa.`;
+  function tuotteenTeksti(tuote) {
+    return [
+      tuote.name,
+      tuote.title,
+      tuote.description,
+      tuote.category,
+    ]
+      .filter((arvo) => typeof arvo === "string")
+      .join(" ");
   }
 
-  haku.addEventListener("input", suodataLista);
-  suodataLista();
-}
+  function renderoiTuotteet() {
+    lista.querySelectorAll(".tuote").forEach((elementti) => elementti.remove());
 
-const lomake = document.querySelector("#ilmoittautuminen");
-
-if (lomake) {
-  const kentat = [...lomake.querySelectorAll("input[required], select[required]")];
-  const onnistuminen = document.querySelector("#onnistuminen");
-  const virheYhteenveto = document.querySelector("#virhe");
-  const tallennusavain = "lapuanLepakotIlmoittautuminen";
-
-  kentat.forEach((kentta) => {
-    const virheId = `${kentta.id}-virhe`;
-    let virheTeksti = document.getElementById(virheId);
-
-    if (!virheTeksti) {
-      virheTeksti = document.createElement("span");
-      virheTeksti.id = virheId;
-      virheTeksti.className = "kenttavirhe";
-      virheTeksti.hidden = true;
-      kentta.insertAdjacentElement("afterend", virheTeksti);
-    }
-
-    kentta.setAttribute("aria-describedby", virheId);
-  });
-
-  function naytaVirhe(kentta) {
-    const virheTeksti = document.getElementById(`${kentta.id}-virhe`);
-
-    if (kentta.validity.valueMissing) {
-      virheTeksti.textContent = "Tämä kenttä on pakollinen.";
-    } else if (kentta.validity.typeMismatch) {
-      virheTeksti.textContent = "Anna kelvollinen sähköpostiosoite.";
-    } else {
-      virheTeksti.textContent = kentta.validationMessage || "Tarkista kentän tieto.";
-    }
-
-    virheTeksti.hidden = false;
-    kentta.setAttribute("aria-invalid", "true");
-  }
-
-  function poistaVirhe(kentta) {
-    const virheTeksti = document.getElementById(`${kentta.id}-virhe`);
-    virheTeksti.textContent = "";
-    virheTeksti.hidden = true;
-    kentta.removeAttribute("aria-invalid");
-  }
-
-  try {
-    const tallennetut = JSON.parse(localStorage.getItem(tallennusavain) || "{}");
-    kentat.forEach((kentta) => {
-      if (typeof tallennetut[kentta.name] === "string") {
-        kentta.value = tallennetut[kentta.name];
-      }
-    });
-  } catch {
-    // Tallennus ei ole käytettävissä; lomaketta voi silti käyttää.
-  }
-
-  function tallennaTiedot() {
-    const tiedot = Object.fromEntries(
-      kentat.map((kentta) => [kentta.name, kentta.value])
+    const hakusana = haku?.value.trim().toLocaleLowerCase("fi") || "";
+    const suodatetut = tuotteet.filter((tuote) =>
+      tuotteenTeksti(tuote).toLocaleLowerCase("fi").includes(hakusana)
     );
 
-    try {
-      localStorage.setItem(tallennusavain, JSON.stringify(tiedot));
-    } catch {
-      // Tallennus ei ole käytettävissä; lomaketta voi silti käyttää.
-    }
-  }
+    suodatetut.forEach((tuote) => {
+      const kortti = document.createElement("article");
+      kortti.className = "tuote";
 
-  kentat.forEach((kentta) => {
-    kentta.addEventListener("input", () => {
-      if (kentta.validity.valid) poistaVirhe(kentta);
-      tallennaTiedot();
-    });
+      const otsikko = document.createElement("h3");
+      otsikko.textContent = tuote.name || tuote.title || "Nimetön tuote";
+      kortti.append(otsikko);
 
-    kentta.addEventListener("change", () => {
-      if (kentta.validity.valid) poistaVirhe(kentta);
-      tallennaTiedot();
-    });
-  });
-
-  lomake.addEventListener("submit", (tapahtuma) => {
-    tapahtuma.preventDefault();
-    onnistuminen.textContent = "";
-    virheYhteenveto.textContent = "";
-
-    let ensimmainenVirheellinen = null;
-
-    kentat.forEach((kentta) => {
-      if (!kentta.validity.valid) {
-        naytaVirhe(kentta);
-        ensimmainenVirheellinen ||= kentta;
-      } else {
-        poistaVirhe(kentta);
+      if (typeof tuote.description === "string" && tuote.description) {
+        const kuvaus = document.createElement("p");
+        kuvaus.textContent = tuote.description;
+        kortti.append(kuvaus);
       }
+
+      const hintaNumero =
+        typeof tuote.price === "number" ? tuote.price : Number(tuote.price);
+
+      if (Number.isFinite(hintaNumero)) {
+        const hinta = document.createElement("p");
+        hinta.textContent = `${hintaNumero.toFixed(2)} €`;
+        kortti.append(hinta);
+      }
+
+      if (typeof tuote.imageUrl === "string" && tuote.imageUrl) {
+        const kuva = document.createElement("img");
+        kuva.src = tuote.imageUrl;
+        kuva.alt = tuote.name || tuote.title || "Tuotteen kuva";
+        kuva.addEventListener("error", () => kuva.remove(), { once: true });
+        kortti.append(kuva);
+      }
+
+      lista.insertBefore(kortti, naytaLisaapainike);
     });
 
-    if (ensimmainenVirheellinen) {
-      virheYhteenveto.textContent = "Tarkista lomakkeen virheelliset kentät.";
-      ensimmainenVirheellinen.focus();
-      return;
+    if (hakutulos) {
+      hakutulos.textContent = hakusana
+        ? `Näytetään ${suodatetut.length} hakutulosta.`
+        : `Näytetään ${suodatetut.length} tuotetta.`;
     }
 
-    onnistuminen.textContent =
-      "Tiedot on tarkistettu, mutta niitä ei lähetetty. Ota yhteyttä joukkueeseen erikseen.";
-  });
-}
-
-const popoverPainike = document.querySelector("#popover-painike");
-const popoverSisalto = document.querySelector("#popover-sisalto");
-
-if (popoverPainike && popoverSisalto) {
-  popoverPainike.setAttribute("aria-expanded", "false");
-  popoverPainike.setAttribute("aria-controls", "popover-sisalto");
-  popoverSisalto.hidden = true;
-
-  function suljePopover(palautaFokus = false) {
-    popoverSisalto.hidden = true;
-    popoverPainike.setAttribute("aria-expanded", "false");
-
-    if (palautaFokus) popoverPainike.focus();
+    if (tyhjatulos) {
+      tyhjatulos.hidden = suodatetut.length > 0;
+      tyhjatulos.textContent = tuotteet.length
+        ? "Hakuehdoilla ei löytynyt tuotteita."
+        : "Tuotteita ei löytynyt.";
+    }
   }
 
-  popoverPainike.addEventListener("click", () => {
-    const avataan = popoverSisalto.hidden;
-    popoverSisalto.hidden = !avataan;
-    popoverPainike.setAttribute("aria-expanded", String(avataan));
+  async function haeJson(url, yrityksia = 3) {
+    for (let yritys = 0; yritys < yrityksia; yritys++) {
+      const vastaus = await fetch(url);
 
-    if (avataan) {
-      popoverSisalto.querySelector("a, button, input")?.focus();
+      if (vastaus.status === 429 && yritys < yrityksia - 1) {
+        const retryAfter = Number(vastaus.headers.get("Retry-After"));
+        const odotusaika =
+          Number.isFinite(retryAfter) && retryAfter > 0
+            ? retryAfter * 1000
+            : 1000 * 2 ** yritys;
+
+        await new Promise((resolve) => setTimeout(resolve, odotusaika));
+        continue;
+      }
+
+      if (!vastaus.ok) {
+        throw new Error(
+          vastaus.status === 429
+            ? "Palvelu on liian ruuhkainen. Yritä hetken kuluttua uudelleen."
+            : `Tietojen haku epäonnistui (HTTP ${vastaus.status}).`
+        );
+      }
+
+      return vastaus.json();
     }
-  });
 
-  popoverSisalto.addEventListener("keydown", (tapahtuma) => {
-    if (tapahtuma.key === "Escape") suljePopover(true);
-  });
+    throw new Error("Tietojen haku epäonnistui usean yrityksen jälkeen.");
+  }
 
-  document.addEventListener("click", (tapahtuma) => {
-    if (
-      !popoverSisalto.hidden &&
-      !popoverSisalto.contains(tapahtuma.target) &&
-      !popoverPainike.contains(tapahtuma.target)
-    ) {
-      suljePopover();
+  async function haeTuotteet() {
+    if (lataako || (ensimmäinenLatausTehty && !seuraavaSivu)) return;
+
+    lataako = true;
+    if (lataustila) lataustila.textContent = "Ladataan…";
+    if (virheviesti) {
+      virheviesti.hidden = true;
+      virheviesti.textContent = "";
     }
-  });
+
+    try {
+      const url = new URL(`${API_BASE}/products`);
+      url.searchParams.set("limit", "6");
+      url.searchParams.set("customer", ASIAKASNUMERO);
+
+      if (seuraavaSivu) {
+        url.searchParams.set("next", seuraavaSivu);
+      }
+
+      const data = await haeJson(url.toString());
+      const uudetTuotteet = Array.isArray(data.items) ? data.items : [];
+
+      tuotteet.push(...uudetTuotteet);
+      seuraavaSivu = data.next || null;
+      ensimmäinenLatausTehty = true;
+
+      renderoiTuotteet();
+
+      if (naytaLisaapainike) {
+        naytaLisaapainike.hidden = !seuraavaSivu;
+      }
+    } catch (virhe) {
+      if (virheviesti) {
+        virheviesti.textContent =
+          virhe instanceof Error
+            ? virhe.message
+            : "Tietojen haussa tapahtui virhe.";
+        virheviesti.hidden = false;
+      }
+    } finally {
+      lataako = false;
+      if (lataustila) lataustila.textContent = "";
+    }
+  }
+
+  async function haeAsiakas() {
+    if (!asiakastiedot) return;
+
+    try {
+      const url = new URL(`${API_BASE}/customer`);
+      url.searchParams.set("customer", ASIAKASNUMERO);
+
+      const data = await haeJson(url.toString());
+      const customer = data.customer || data;
+
+      asiakastiedot.replaceChildren();
+
+      const otsikko = document.createElement("h3");
+      otsikko.textContent = customer.name || "Asiakastiedot";
+      asiakastiedot.append(otsikko);
+
+      if (typeof customer.openingHours === "string") {
+        const aukioloajat = document.createElement("p");
+        aukioloajat.textContent = `Aukioloajat: ${customer.openingHours}`;
+        asiakastiedot.append(aukioloajat);
+      }
+    } catch (virhe) {
+      asiakastiedot.textContent =
+        virhe instanceof Error
+          ? `Asiakastietojen haku epäonnistui: ${virhe.message}`
+          : "Asiakastietojen haku epäonnistui.";
+    }
+  }
+
+  haku?.addEventListener("input", renderoiTuotteet);
+  naytaLisaapainike?.addEventListener("click", haeTuotteet);
+
+  haeTuotteet();
+  haeAsiakas();
 }

@@ -1,3 +1,6 @@
+const API_BASE = "https://vectorsigma.org/briefer/api/v1/customer?customer=2&lang=fi";
+const ASIAKASNUMERO = "2";
+
 const haku = document.querySelector("#haku");
 const hakutulos = document.querySelector("#hakutulos");
 const lista = document.querySelector("#tuotelista");
@@ -7,9 +10,6 @@ const tyhjatulos = document.querySelector("#tyhjatulos");
 const naytaLisaapainike = document.querySelector("#naytaLisaapainike");
 const asiakastiedot = document.querySelector("#asiakastiedot");
 
-const API_BASE = "https://lapuan-lepakot.fi/briefer/api/v1/customer?customer=12";
-const ASIAKASNUMERO = "12";
-
 if (lista) {
   const tuotteet = [];
   let seuraavaSivu = null;
@@ -17,12 +17,8 @@ if (lista) {
   let ensimmäinenLatausTehty = false;
 
   function tuotteenTeksti(tuote) {
-    return [
-      tuote.name,
-      tuote.title,
-      tuote.description,
-      tuote.category,
-    ]
+    return ["name", "title", "description", "category"]
+      .map((avain) => tuote[avain])
       .filter((arvo) => typeof arvo === "string")
       .join(" ");
   }
@@ -39,8 +35,13 @@ if (lista) {
       const kortti = document.createElement("article");
       kortti.className = "tuote";
 
+      const nimi =
+        (typeof tuote.name === "string" && tuote.name) ||
+        (typeof tuote.title === "string" && tuote.title) ||
+        "Nimetön tuote";
+
       const otsikko = document.createElement("h3");
-      otsikko.textContent = tuote.name || tuote.title || "Nimetön tuote";
+      otsikko.textContent = nimi;
       kortti.append(otsikko);
 
       if (typeof tuote.description === "string" && tuote.description) {
@@ -49,24 +50,38 @@ if (lista) {
         kortti.append(kuvaus);
       }
 
-      const hintaNumero =
-        typeof tuote.price === "number" ? tuote.price : Number(tuote.price);
+      const hinta =
+        typeof tuote.price === "number"
+          ? tuote.price
+          : typeof tuote.price === "string" && tuote.price.trim()
+            ? Number(tuote.price)
+            : NaN;
 
-      if (Number.isFinite(hintaNumero)) {
-        const hinta = document.createElement("p");
-        hinta.textContent = `${hintaNumero.toFixed(2)} €`;
-        kortti.append(hinta);
+      if (Number.isFinite(hinta)) {
+        const hintaElementti = document.createElement("p");
+        hintaElementti.textContent = `${hinta.toFixed(2)} €`;
+        kortti.append(hintaElementti);
       }
 
-      if (typeof tuote.imageUrl === "string" && tuote.imageUrl) {
+      const kuvanOsoite =
+        (typeof tuote.imageUrl === "string" && tuote.imageUrl) ||
+        (typeof tuote.image === "string" && tuote.image) ||
+        "";
+
+      if (kuvanOsoite) {
         const kuva = document.createElement("img");
-        kuva.src = tuote.imageUrl;
-        kuva.alt = tuote.name || tuote.title || "Tuotteen kuva";
+        kuva.src = kuvanOsoite;
+        kuva.alt = nimi;
+        kuva.loading = "lazy";
         kuva.addEventListener("error", () => kuva.remove(), { once: true });
         kortti.append(kuva);
       }
 
-      lista.insertBefore(kortti, naytaLisaapainike);
+      if (naytaLisaapainike?.parentElement === lista) {
+        lista.insertBefore(kortti, naytaLisaapainike);
+      } else {
+        lista.append(kortti);
+      }
     });
 
     if (hakutulos) {
@@ -83,33 +98,68 @@ if (lista) {
     }
   }
 
-  async function haeJson(url, yrityksia = 3) {
-    for (let yritys = 0; yritys < yrityksia; yritys++) {
-      const vastaus = await fetch(url);
+  function odota(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
 
-      if (vastaus.status === 429 && yritys < yrityksia - 1) {
-        const retryAfter = Number(vastaus.headers.get("Retry-After"));
+  async function haeJson(url, enintaanYrityksia = 4) {
+    for (let yritys = 0; yritys < enintaanYrityksia; yritys++) {
+      let vastaus;
+
+      try {
+        vastaus = await fetch(url);
+      } catch {
+        throw new Error("Yhteys palveluun epäonnistui. Tarkista yhteys ja yritä uudelleen.");
+      }
+
+      if (vastaus.status === 429) {
+        if (yritys === enintaanYrityksia - 1) {
+          throw new Error("Palvelu on liian ruuhkainen. Yritä hetken kuluttua uudelleen.");
+        }
+
+        const retryAfter = vastaus.headers.get("Retry-After");
+        const sekunteja = retryAfter ? Number(retryAfter) : NaN;
         const odotusaika =
-          Number.isFinite(retryAfter) && retryAfter > 0
-            ? retryAfter * 1000
+          Number.isFinite(sekunteja) && sekunteja >= 0
+            ? sekunteja * 1000
             : 1000 * 2 ** yritys;
 
-        await new Promise((resolve) => setTimeout(resolve, odotusaika));
+        await odota(odotusaika);
         continue;
       }
 
       if (!vastaus.ok) {
-        throw new Error(
-          vastaus.status === 429
-            ? "Palvelu on liian ruuhkainen. Yritä hetken kuluttua uudelleen."
-            : `Tietojen haku epäonnistui (HTTP ${vastaus.status}).`
-        );
+        throw new Error(`Tietojen haku epäonnistui (HTTP ${vastaus.status}).`);
       }
 
-      return vastaus.json();
+      try {
+        return await vastaus.json();
+      } catch {
+        throw new Error("Palvelu palautti virheellistä tietoa.");
+      }
     }
 
     throw new Error("Tietojen haku epäonnistui usean yrityksen jälkeen.");
+  }
+
+  function poimiTuotteet(data) {
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data?.items)) return data.items;
+    if (Array.isArray(data?.data)) return data.data;
+    if (Array.isArray(data?.data?.items)) return data.data.items;
+    return [];
+  }
+
+  function poimiSeuraavaSivu(data) {
+    return (
+      data?.next ??
+      data?.nextPage ??
+      data?.pagination?.next ??
+      data?.pagination?.nextCursor ??
+      data?.data?.next ??
+      data?.data?.pagination?.next ??
+      null
+    );
   }
 
   async function haeTuotteet() {
@@ -123,19 +173,32 @@ if (lista) {
     }
 
     try {
-      const url = new URL(`${API_BASE}/products`);
-      url.searchParams.set("limit", "6");
+      const url = new URL(`${API_BASE}/items`);
       url.searchParams.set("customer", ASIAKASNUMERO);
+      url.searchParams.set("limit", "6");
 
       if (seuraavaSivu) {
-        url.searchParams.set("next", seuraavaSivu);
+        // Seuraava sivu voi olla joko URL tai sivutusavain.
+        try {
+          const seuraavaUrl = new URL(seuraavaSivu, url);
+          if (seuraavaUrl.pathname.endsWith("/items")) {
+            seuraavaUrl.searchParams.set("customer", ASIAKASNUMERO);
+            url.href = seuraavaUrl.href;
+          } else {
+            url.searchParams.set("next", seuraavaSivu);
+          }
+        } catch {
+          url.searchParams.set("next", seuraavaSivu);
+        }
       }
 
       const data = await haeJson(url.toString());
-      const uudetTuotteet = Array.isArray(data.items) ? data.items : [];
+      const uudetTuotteet = poimiTuotteet(data).filter(
+        (tuote) => tuote && typeof tuote === "object"
+      );
 
       tuotteet.push(...uudetTuotteet);
-      seuraavaSivu = data.next || null;
+      seuraavaSivu = poimiSeuraavaSivu(data);
       ensimmäinenLatausTehty = true;
 
       renderoiTuotteet();
@@ -146,9 +209,7 @@ if (lista) {
     } catch (virhe) {
       if (virheviesti) {
         virheviesti.textContent =
-          virhe instanceof Error
-            ? virhe.message
-            : "Tietojen haussa tapahtui virhe.";
+          virhe instanceof Error ? virhe.message : "Tietojen haussa tapahtui virhe.";
         virheviesti.hidden = false;
       }
     } finally {
@@ -165,24 +226,22 @@ if (lista) {
       url.searchParams.set("customer", ASIAKASNUMERO);
 
       const data = await haeJson(url.toString());
-      const customer = data.customer || data;
+      const customer = data?.customer ?? data?.data?.customer ?? data;
 
       asiakastiedot.replaceChildren();
 
       const otsikko = document.createElement("h3");
-      otsikko.textContent = customer.name || "Asiakastiedot";
+      otsikko.textContent =
+        typeof customer?.name === "string" ? customer.name : "Asiakastiedot";
       asiakastiedot.append(otsikko);
 
-      if (typeof customer.openingHours === "string") {
+      if (typeof customer?.openingHours === "string") {
         const aukioloajat = document.createElement("p");
         aukioloajat.textContent = `Aukioloajat: ${customer.openingHours}`;
         asiakastiedot.append(aukioloajat);
       }
-    } catch (virhe) {
-      asiakastiedot.textContent =
-        virhe instanceof Error
-          ? `Asiakastietojen haku epäonnistui: ${virhe.message}`
-          : "Asiakastietojen haku epäonnistui.";
+    } catch {
+      asiakastiedot.textContent = "Asiakastietojen haku epäonnistui.";
     }
   }
 

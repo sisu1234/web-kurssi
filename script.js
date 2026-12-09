@@ -251,3 +251,102 @@ if (lista) {
   haeTuotteet();
   haeAsiakas();
 }
+(() => {
+  const newsElement = document.querySelector("#news");
+  if (!newsElement) return;
+
+  const NEWS_API_URL = "https://vectorsigma.org/briefer/api/v1/news?customer=2&lang=fi";
+  const statusElement = document.querySelector("#news-status");
+  const STORAGE_KEY = "lapuan-lepakot-luetut-uutiset";
+
+  function haeLuetut() {
+    try {
+      const tallennetut = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return new Set(Array.isArray(tallennetut) ? tallennetut : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function poimiUutiset(data) {
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data?.items)) return data.items;
+    if (Array.isArray(data?.news)) return data.news;
+    if (Array.isArray(data?.data)) return data.data;
+    if (Array.isArray(data?.data?.items)) return data.data.items;
+    return [];
+  }
+
+  function muotoilePaivamaara(paivamaara) {
+    const osat = /^(\d{4})-(\d{2})-(\d{2})$/.exec(paivamaara || "");
+    return osat ? `${Number(osat[3])}.${Number(osat[2])}.${osat[1]}` : paivamaara || "";
+  }
+
+  function naytaUutiset(uutiset) {
+    newsElement.querySelectorAll(".news-item").forEach((uutinen) => uutinen.remove());
+
+    const luetut = haeLuetut();
+
+    uutiset.slice(0, 3).forEach((uutinen) => {
+      if (!uutinen || uutinen.id == null) return;
+
+      const kortti = document.createElement("article");
+      kortti.className = "news-item";
+      kortti.dataset.id = String(uutinen.id);
+
+      const luettu = luetut.has(String(uutinen.id));
+      kortti.dataset.read = String(luettu);
+
+      const paivamaara = document.createElement("time");
+      paivamaara.textContent = muotoilePaivamaara(uutinen.publishedAt);
+      kortti.append(paivamaara);
+
+      const otsikko = document.createElement("h3");
+      otsikko.textContent = uutinen.title ?? "";
+      kortti.append(otsikko);
+
+      const teksti = document.createElement("p");
+      teksti.textContent = uutinen.text ?? uutinen.content ?? "";
+      kortti.append(teksti);
+
+      const painike = document.createElement("button");
+      painike.type = "button";
+      painike.textContent = luettu ? "Luettu" : "Merkitse luetuksi";
+      painike.disabled = luettu;
+      painike.addEventListener("click", () => {
+        const uudetLuetut = haeLuetut();
+        uudetLuetut.add(String(uutinen.id));
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...uudetLuetut]));
+        } catch {
+          // Uutiset pysyvät käytettävinä, vaikka tallennus ei onnistu.
+        }
+
+        kortti.dataset.read = "true";
+        painike.textContent = "Luettu";
+        painike.disabled = true;
+      });
+      kortti.append(painike);
+
+      newsElement.append(kortti);
+    });
+  }
+
+  async function haeUutiset() {
+    if (!NEWS_API_URL || NEWS_API_URL.startsWith("LISÄÄ_")) return;
+
+    try {
+      const response = await fetch(NEWS_API_URL);
+      if (!response.ok) throw new Error("Uutisten haku epäonnistui.");
+
+      const data = await response.json();
+      naytaUutiset(poimiUutiset(data));
+    } catch {
+      // Uutisvirhe ei näytä hälytyksiä eikä vaikuta muuhun etusivuun.
+      if (statusElement) statusElement.textContent = "";
+    }
+  }
+
+  haeUutiset();
+})();

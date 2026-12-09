@@ -10,6 +10,9 @@
   --space-2: 1rem;
   --space-3: 1.5rem;
   --space-4: 2rem;
+  .news-item[data-read="true"] {
+  opacity: 0.5;
+}
 }
 
 * {

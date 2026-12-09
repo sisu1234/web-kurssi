@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://https://vectorsigma.org/sitemap.xml
+Sitemap: https://vectorsigma.org/sitemap.xml

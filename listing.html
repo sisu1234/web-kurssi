@@ -2,40 +2,52 @@
 <html lang="fi">
 <head>
   <meta charset="UTF-8">
-  <title>Joukkueen ottelut ja harjoitukset</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tulevat pelit – Lapuan Lepakot</title>
+  <meta name="description" content="Tietoa tulevista peleistä ja tuotteista.">
+  <meta property="og:title" content="Tulevat pelit – Lapuan Lepakot">
+  <meta property="og:description" content="Tietoa tulevista peleistä ja tuotteista.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
   <header>
-    <h1>Tärkeimmät tiedot</h1>
-    <nav>
-        <ul>
-            <li><a href="index.html">Etusivu</a></li>
-            <li><a href="contact.html">Ilmoittautuminen</a></li>
-            <li><a href="about.html">Tietoa meistä</a></li>
-            <li><a href="listing.html">Tulevat pelit</a></li>
-        </ul>
+    <h1>Lapuan Lepakot</h1>
+    <nav aria-label="Päänavigaatio">
+      <ul>
+        <li><a href="index.html">Etusivu</a></li>
+        <li><a href="contact.html">Ilmoittautuminen</a></li>
+        <li><a href="about.html">Tietoa meistä</a></li>
+        <li><a href="listing.html">Tulevat pelit</a></li>
+      </ul>
     </nav>
   </header>
+
   <main>
-    <article>
-      <header>
-        <dl>
-          <dt>Harjoitukset</dt>
-          <dd>Tiistaisin klo 18:00-20:00, Lapuan liikuntahalli</dd>
-          <dt>Tulevat ottelut</dt>
-          <dd>- Lapuan Lepakot vs Seinäjoen Salamanterit 14.11.2026</dd>
-          <dt>Menneet ottelut</dt>
-          <dd>- Lapuan Lepakot vs Kauhajoen Konit 5-1</dd>
-          <dt>Miten pääsee mukaan?</dt>
-          <dd><a href="contact.html">Tästä linkistä</a></dd>
-        </dl>
-      </header>
-    </article>
+    <h2>Tulevat pelit ja tuotteet</h2>
+    <p>Seuraavat pelit ja tuotteet ovat saatavilla. Voit hakea tietoja hakukentän avulla.</p>
+    <label for="haku">Hae tuotteista ja asiakastiedoista:</label>
+    <input id="haku" type="search" placeholder="Kirjoita hakusana">
+    <p id="hakutulos" role="status" aria-live="polite"></p>
+
+    <p id="lataustila" role="status" aria-live="polite">Valmistaudutaan lataamaan tietoja…</p>
+    <p id="virheviesti" role="alert" hidden></p>
+    <p id="tyhjatulos" hidden></p>
+
+    <section id="tuotelista" aria-label="Tuotteet">
+      <p id="varasisalto">
+
+      </p>
+
+      <button id="naytaLisaapainike" type="button" hidden>
+        Näytä lisää
+      </button>
+    </section>
   </main>
+
   <footer>
     <p>&copy; 2023 Lapuan Lepakot. Kaikki oikeudet pidätetään.</p>
-</footer>
+  </footer>
 </body>
 </html>
-Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae officiis similique omnis suscipit sit rerum, impedit natus excepturi modi harum atque rem quia? Vel voluptate, soluta placeat accusantium quo ex.

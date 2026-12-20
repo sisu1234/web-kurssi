@@ -3,7 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lapuan Lepakot</title>
+  <title>Lapuan Lepakot - Lapualainen salibandyjoukkue</title>
+  <meta name="description" content="Lapuan Lepakot on vuonna 1995 perustettu lapualainen salibandyjoukkue. Tutustu joukkueeseen ja ilmoittaudu mukaan.">
+  <link rel="canonical" href="https://sisu1234.github.io/web-kurssi/index.html">
+  <meta property="og:title" content="Lapuan Lepakot – Lapualainen salibandyjoukkue">
+  <meta property="og:description" content="Tutustu Lapuan Lepakoihin, vuonna 1995 perustettuun lapualaiseen salibandyjoukkueeseen.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sisu1234.github.io/web-kurssi/">
+  <meta property="og:image" content="https://sisu1234.github.io/web-kurssi/images/lapuan-lepakot.jpg">
+  <meta property="og:image:alt" content="Lapuan Lepakoiden joukkue">
+  <meta property="og:locale" content="fi_FI">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
@@ -20,12 +30,35 @@
     </nav>
   </header>
 
-  <main class="home-intro">
-    <section>
-      <h2>Tervetuloa Lapuan Lepakoiden sivuille!</h2>
-      <p>Löydät täältä tärkeimmät tiedot joukkueestamme ja voit ilmoittautua mukaan toimintaan.</p>
-    </section>
-    <p>Harjoittelemme yhdessä ja osallistumme paikallisiin salibandyotteluihin.</p>
+  <main>
+    <section aria-labelledby="etusivu-heading">
+    <h2 id="etusivu-heading">Tervetuloa Lapuan Lepakoihin</h2>
+    <p>
+      Lapuan Lepakot on lapualainen salibandyjoukkue. Sivuilta löydät
+      tietoa joukkueesta, tulevista peleistä ja ilmoittautumisesta.
+    </p>
+    <p>
+      <a href="about.html">Tutustu joukkueeseen</a> tai
+      <a href="contact.html">ilmoittaudu mukaan</a>.
+    </p>
+  </section>
+
+  <section id="news" aria-labelledby="news-heading">
+    <h2 id="news-heading">Uusimmat uutiset</h2>
+    <p>Uutisia ei ole tällä hetkellä julkaistu.</p>
+  </section>
+
+  <section aria-labelledby="tuotteet-heading">
+    <h2 id="tuotteet-heading">Joukkueen tuotteet</h2>
+    <p id="lataustila" aria-live="polite"></p>
+    <p id="tuotevirhe" role="alert"></p>
+    <ul id="tuotelista">
+      <li>Tuotteiden tiedot eivät ole tällä hetkellä saatavilla.</li>
+    </ul>
+    <button id="naytaLisaapainike" type="button" hidden>
+      Näytä lisää
+    </button>
+  </section>
   </main>
 
   <footer class="site-footer">

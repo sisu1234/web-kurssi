@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta property="og:title" content="Lapuan Lepakot – Lapualainen salibandyjoukkue">
+  <meta property="og:description" content="Tutustu Lapuan Lepakoihin, tuleviin peleihin ja joukkueeseen liittymiseen.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sisu1234.github.io/web-kurssi/contact.html">
+  <meta property="og:image" content="https://sisu1234.github.io/web-kurssi/images/lapuan-lepakot.jpg">
+  <meta property="og:image:alt" content="Lapuan Lepakoiden joukkue">
+  <meta property="og:locale" content="fi_FI">
   <title>Ilmoittautuminen – Lapuan Lepakot</title>
+  <meta name="description" content="Ilmoittaudu mukaan Lapuan Lepakoiden naisten, miesten tai juniorien joukkueeseen.">
+  <link rel="canonical" href="https://sisu1234.github.io/web-kurssi/contact.html">
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
@@ -21,40 +30,48 @@
   </header>
 
   <main>
-    <form id="ilmoittautuminen" novalidate>
-      <div class="kentta">
-        <label for="etunimi">Etunimi:</label>
-        <input id="etunimi" name="etunimi" type="text" required>
-      </div>
+    <h2>Ilmoittaudu mukaan</h2>
+    <p>
+      Täytä lomake, niin voit ilmoittautua Lapuan Lepakoiden joukkueeseen.
+      Pakolliset kentät on merkitty lomakkeessa.
+  </p>
+    <form id="ilmoittautuminen">
+  <div class="kentta">
+    <label for="etunimi">Etunimi:</label>
+    <input id="etunimi" name="etunimi" type="text" required>
+  </div>
 
-      <div class="kentta">
-        <label for="sukunimi">Sukunimi:</label>
-        <input id="sukunimi" name="sukunimi" type="text" required>
-      </div>
+  <div class="kentta">
+    <label for="sukunimi">Sukunimi:</label>
+    <input id="sukunimi" name="sukunimi" type="text" required>
+  </div>
 
-      <div class="kentta">
-        <label for="puhelin">Puhelin:</label>
-        <input id="puhelin" name="puhelin" type="tel" required>
-      </div>
+  <div class="kentta">
+    <label for="puhelin">Puhelin:</label>
+    <input id="puhelin" name="puhelin" type="tel" required>
+  </div>
 
-      <div class="kentta">
-        <label for="sahkoposti">Sähköposti:</label>
-        <input id="sahkoposti" name="sahkoposti" type="email" required>
-      </div>
+  <div class="kentta">
+    <label for="sahkoposti">Sähköposti:</label>
+    <input id="sahkoposti" name="sahkoposti" type="email" required>
+  </div>
 
-      <div class="kentta">
-        <label for="joukkue">Joukkue:</label>
-        <select id="joukkue" name="joukkue" required>
-          <option value="">Valitse joukkue</option>
-          <option value="naiset">Naiset</option>
-          <option value="miehet">Miehet</option>
-          <option value="juniorit">Juniorit</option>
-        </select>
-      </div>
-
-      <button type="submit">Lähetä</button>
-      <p id="virhe" role="alert" class="virhe"></p>
-      <p id="onnistuminen" role="status" class="onnistuminen"></p>
+  <div class="kentta">
+    <label for="joukkue">Joukkue:</label>
+    <select id="joukkue" name="joukkue" required>
+      <option value="">Valitse joukkue</option>
+      <option value="naiset">Naiset</option>
+      <option value="miehet">Miehet</option>
+      <option value="juniorit">Juniorit</option>
+    </select>
+  </div>
+  <div class="kentta">
+    <label for="viesti">Vapaaehtoinen viesti:</label>
+    <textarea id="viesti" name="viesti" rows="4"></textarea>
+  </div>
+  <button type="submit">Lähetä</button>
+  <p id="virhe" role="alert" class="virhe"></p>
+  <p id="onnistuminen" role="status" class="onnistuminen"></p>
     </form>
   </main>
 

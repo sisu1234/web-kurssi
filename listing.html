@@ -4,83 +4,58 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tulevat pelit – Lapuan Lepakot</title>
+  <meta name="description" content="Lapuan Lepakot on vuonna 1995 perustettu lapualainen salibandyjoukkue. Tutustu joukkueeseen ja ilmoittaudu mukaan.">
+  <link rel="canonical" href="https://sisu1234.github.io/web-kurssi/listing.html">
+  <meta property="og:title" content="Lapuan Lepakot – Lapualainen salibandyjoukkue">
+  <meta property="og:description" content="Tutustu Lapuan Lepakoihin, vuonna 1995 perustettuun lapualaiseen salibandyjoukkueeseen.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sisu1234.github.io/web-kurssi/listing.html">
+  <meta property="og:image" content="https://sisu1234.github.io/web-kurssi/images/lapuan-lepakot.jpg">
+  <meta property="og:image:alt" content="Lapuan Lepakoiden joukkue">
+  <meta property="og:locale" content="fi_FI">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <header>
-    <h1>Tulevat pelit</h1>
-
+    <h1>Lapuan Lepakot</h1>
     <nav aria-label="Päänavigaatio">
       <ul>
         <li><a href="index.html">Etusivu</a></li>
         <li><a href="contact.html">Ilmoittautuminen</a></li>
         <li><a href="about.html">Tietoa meistä</a></li>
-        <li><a href="listing.html" aria-current="page">Tulevat pelit</a></li>
+        <li><a href="listing.html">Tulevat pelit</a></li>
       </ul>
-
-      <button
-        id="popover-painike"
-        type="button"
-        aria-controls="popover-sisalto"
-        aria-expanded="false">
-        Pikalinkit
-      </button>
-
-      <div id="popover-sisalto" popover>
-        <a href="listing.html">Tulevat pelit</a>
-        <a href="contact.html">Ilmoittaudu</a>
-      </div>
     </nav>
   </header>
 
   <main>
-    <section aria-labelledby="ottelut-otsikko">
-      <h2 id="ottelut-otsikko">Ottelut</h2>
+    <h2>Tulevat pelit ja tuotteet</h2>
+    <p>Seuraavat pelit ja tuotteet ovat saatavilla. Voit hakea tietoja hakukentän avulla.</p>
+    <label for="haku">Hae tuotteista ja asiakastiedoista:</label>
+    <input id="haku" name="haku" type="search" placeholder="Kirjoita hakusana">
+    <p id="hakutulos" role="status" aria-live="polite"></p>
 
-      <div class="listan-hallinta">
-        <label for="haku">Hae otteluista:</label>
-        <input
-          id="haku"
-          type="search"
-          placeholder="Esimerkiksi Seinäjoki">
+    <p id="lataustila" role="status" aria-live="polite">Valmistaudutaan lataamaan tietoja…</p>
+    <p id="virheviesti" role="alert" hidden></p>
+    <p id="tyhjatulos" hidden></p>
 
-        <label for="jarjestys">Järjestä:</label>
-        <select id="jarjestys">
-          <option value="paivamaara">Päivämäärän mukaan</option>
-          <option value="koti">Kotijoukkueen mukaan</option>
-          <option value="vieras">Vierasjoukkueen mukaan</option>
-        </select>
-      </div>
+    <section id="tuotelista" aria-label="Tuotteet">
+      <p id="varasisalto">
+        Pelien ja tuotteiden tiedot näytetään tässä, kun niitä on julkaistu.
+        Voit kysyä tulevista peleistä myös
+        <a href="contact.html">ilmoittautumissivun kautta</a>.
+      </p>
 
-      <p id="hakutulos" role="status" aria-live="polite"></p>
-
-      <ul id="ottelulista">
-        <li data-paivamaara="2026-11-14" data-koti="Lapuan Lepakot" data-vieras="Seinäjoen Salamanterit">
-          <h3>Lapuan Lepakot – Seinäjoen Salamanterit</h3>
-          <p>14.11.2026</p>
-        </li>
-        <li data-paivamaara="2026-11-21" data-koti="Kauhajoen Konit" data-vieras="Lapuan Lepakot">
-          <h3>Kauhajoen Konit – Lapuan Lepakot</h3>
-          <p>21.11.2026</p>
-        </li>
-        <li data-paivamaara="2026-11-28" data-koti="Lapuan Lepakot" data-vieras="Vaasan Vauhti">
-          <h3>Lapuan Lepakot – Vaasan Vauhti</h3>
-          <p>28.11.2026</p>
-        </li>
-      </ul>
+      <button id="naytaLisaapainike" type="button" hidden>
+        Näytä lisää
+      </button>
     </section>
-
-    <section aria-labelledby="harjoitukset-otsikko">
-      <h2 id="harjoitukset-otsikko">Harjoitukset</h2>
-      <p>Tiistaisin klo 18.00–20.00, Lapuan liikuntahalli.</p>
-    </section>
-
-    <p>Mukaan pääset <a href="contact.html">ilmoittautumissivulta</a>.</p>
   </main>
 
   <footer>
-    <p>&copy; 2026 Lapuan Lepakot. Kaikki oikeudet pidätetään.</p>
+    <p>&copy; 2023 Lapuan Lepakot. Kaikki oikeudet pidätetään.</p>
   </footer>
 </body>
 </html>

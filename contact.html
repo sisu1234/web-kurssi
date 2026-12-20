@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ilmoittautuminen – Lapuan Lepakot</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -20,25 +21,25 @@
   </header>
 
   <main>
-    <form id="ilmoittautuminen">
+    <form id="ilmoittautuminen" novalidate>
       <div class="kentta">
         <label for="etunimi">Etunimi:</label>
-        <input id="etunimi" name="etunimi" type="text" autocomplete="given-name" required>
+        <input id="etunimi" name="etunimi" type="text" required>
       </div>
 
       <div class="kentta">
         <label for="sukunimi">Sukunimi:</label>
-        <input id="sukunimi" name="sukunimi" type="text" autocomplete="family-name" required>
+        <input id="sukunimi" name="sukunimi" type="text" required>
       </div>
 
       <div class="kentta">
         <label for="puhelin">Puhelin:</label>
-        <input id="puhelin" name="puhelin" type="tel" autocomplete="tel" required>
+        <input id="puhelin" name="puhelin" type="tel" required>
       </div>
 
       <div class="kentta">
         <label for="sahkoposti">Sähköposti:</label>
-        <input id="sahkoposti" name="sahkoposti" type="email" autocomplete="email" required>
+        <input id="sahkoposti" name="sahkoposti" type="email" required>
       </div>
 
       <div class="kentta">
@@ -60,26 +61,5 @@
   <footer class="site-footer">
     <p>&copy; 2026 Lapuan Lepakot. Kaikki oikeudet pidätetään.</p>
   </footer>
-
-  <script>
-    const lomake = document.getElementById("ilmoittautuminen");
-    const virhe = document.getElementById("virhe");
-    const onnistuminen = document.getElementById("onnistuminen");
-
-    lomake.addEventListener("submit", function (tapahtuma) {
-      tapahtuma.preventDefault();
-
-      if (!lomake.checkValidity()) {
-        virhe.textContent = "Täytä kaikki pakolliset kentät oikein.";
-        onnistuminen.textContent = "";
-        lomake.reportValidity();
-        return;
-      }
-
-      virhe.textContent = "";
-      onnistuminen.textContent = "Tiedot lähetetty!";
-      lomake.reset();
-    });
-  </script>
 </body>
 </html>

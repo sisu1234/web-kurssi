@@ -1,0 +1,210 @@
+:root {
+  color-scheme: light dark;
+
+  --color-text: #1b2a4a;
+  --color-background: #f4f6fb;
+  --color-surface: #ffffff;
+  --color-header: #1b2a4a;
+  --color-accent: #e0583b;
+  --color-border: #b7c1d3;
+
+  --font-body: Arial, sans-serif;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --content-width: 70rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background-color: var(--color-background);
+  line-height: 1.6;
+}
+
+.site-header,
+.site-footer {
+  padding: var(--space-2) max(var(--space-2), calc((100% - var(--content-width)) / 2));
+  color: var(--color-background);
+  background-color: var(--color-header);
+}
+
+h1,
+h2 {
+  color: var(--color-accent);
+}
+
+h1 {
+  margin: 0 0 var(--space-1);
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 0.25rem;
+}
+
+nav a:hover,
+nav a:focus-visible {
+  color: var(--color-accent);
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+main,
+.page-content,
+form {
+  width: min(100% - 2rem, var(--content-width));
+  margin: var(--space-4) auto;
+}
+
+main {
+  flex: 1;
+}
+
+.page-content {
+  max-width: 50rem;
+}
+
+article,
+form {
+  padding: var(--space-3);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+dl {
+  margin: 0;
+}
+
+dt {
+  margin-top: var(--space-2);
+  font-weight: bold;
+}
+
+dt:first-child {
+  margin-top: 0;
+}
+
+dd {
+  margin-left: var(--space-2);
+}
+
+.kentta {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: var(--space-2);
+}
+
+input,
+select,
+button {
+  min-height: 44px;
+  padding: 0.5rem;
+  font: inherit;
+}
+
+input,
+select {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+}
+
+button {
+  padding-inline: var(--space-2);
+  color: white;
+  background-color: var(--color-header);
+  border: 0;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+button:hover,
+button:focus-visible {
+  background-color: var(--color-accent);
+}
+
+.virhe {
+  color: #b42318;
+}
+
+.onnistuminen {
+  color: #187a3d;
+}
+
+.site-footer {
+  margin-top: auto;
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .site-header {
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+  }
+
+  nav ul {
+    gap: var(--space-2);
+  }
+
+  main,
+  .page-content,
+  form {
+    margin-top: 3rem;
+    margin-bottom: 3rem;
+  }
+
+  .home-intro {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    align-items: center;
+    gap: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-text: #e8ecf5;
+    --color-background: #121722;
+    --color-surface: #1d2635;
+    --color-header: #080d16;
+    --color-accent: #ff947b;
+    --color-border: #465166;
+  }
+
+  .virhe {
+    color: #ff9a94;
+  }
+
+  .onnistuminen {
+    color: #80d99c;
+  }
+}

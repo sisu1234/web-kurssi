@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ilmoittautuminen</title>
+  <title>Ilmoittautuminen – Lapuan Lepakot</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <h1>Ilmoittautuminen</h1>
-    <nav>
+    <nav aria-label="Päänavigaatio">
       <ul>
         <li><a href="index.html">Etusivu</a></li>
         <li><a href="contact.html">Ilmoittautuminen</a></li>
@@ -19,25 +20,25 @@
   </header>
 
   <main>
-    <form id="ilmoittautuminen" novalidate>
+    <form id="ilmoittautuminen">
       <div class="kentta">
         <label for="etunimi">Etunimi:</label>
-        <input id="etunimi" name="etunimi" type="text" required>
+        <input id="etunimi" name="etunimi" type="text" autocomplete="given-name" required>
       </div>
 
       <div class="kentta">
         <label for="sukunimi">Sukunimi:</label>
-        <input id="sukunimi" name="sukunimi" type="text" required>
+        <input id="sukunimi" name="sukunimi" type="text" autocomplete="family-name" required>
       </div>
 
       <div class="kentta">
         <label for="puhelin">Puhelin:</label>
-        <input id="puhelin" name="puhelin" type="tel" required>
+        <input id="puhelin" name="puhelin" type="tel" autocomplete="tel" required>
       </div>
 
       <div class="kentta">
         <label for="sahkoposti">Sähköposti:</label>
-        <input id="sahkoposti" name="sahkoposti" type="email" required>
+        <input id="sahkoposti" name="sahkoposti" type="email" autocomplete="email" required>
       </div>
 
       <div class="kentta">
@@ -52,13 +53,12 @@
 
       <button type="submit">Lähetä</button>
       <p id="virhe" role="alert" class="virhe"></p>
+      <p id="onnistuminen" role="status" class="onnistuminen"></p>
     </form>
-
-    <p id="onnistuminen" role="status" class="onnistuminen"></p>
   </main>
 
-  <footer>
-    <p>&copy; 2023 Lapuan Lepakot. Kaikki oikeudet pidätetään.</p>
+  <footer class="site-footer">
+    <p>&copy; 2026 Lapuan Lepakot. Kaikki oikeudet pidätetään.</p>
   </footer>
 
   <script>
